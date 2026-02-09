@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <meta name="screen-orientation" content="landscape">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>GRAVITY GLITCH: ULTIMATE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #050011;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            font-family: 'Orbitron', sans-serif;
+            user-select: none;
+            touch-action: none;
+        }
+
+        @media screen and (orientation: portrait) and (max-width: 768px) {
+            body::before {
+                content: 'Please rotate your device';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #00ffff;
+                font-size: 6vw;
+                font-weight: 900;
+                text-align: center;
+                z-index: 10000;
+                text-shadow: 0 0 10px #00ffff;
+                background: #050011;
+                padding: 20px;
+                box-sizing: border-box;
+            }
+
+            #game-container {
+                display: none !important;
+            }
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .crt-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(5, 0, 17, 0.9);
+            backdrop-filter: blur(8px);
+            transition: opacity 0.3s;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .ui-layer.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        h1 {
+            font-size: clamp(40px, 10vw, 80px);
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 4px 4px 0px #ff00ff, -3px -3px 0px #00ffff;
+            margin-bottom: 20px;
+            transform: skew(-10deg);
+            text-align: center;
+            animation: titlePulse 1.5s infinite;
+        }
+
+        @keyframes titlePulse {
+
+            0%,
+            100% {
+                transform: skew(-10deg) scale(1);
+            }
+
+            50% {
+                transform: skew(-10deg) scale(1.05);
+            }
+        }
+
+        .btn {
+            background: transparent;
+            color: #00ffff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(18px, 4vw, 24px);
+            font-weight: 900;
+            padding: clamp(15px, 3vh, 20px) clamp(40px, 10vw, 80px);
+            border: 3px solid #00ffff;
+            box-shadow: 0 0 15px #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            cursor: pointer;
+            text-transform: uppercase;
+            transform: skew(-10deg);
+            margin-top: 20px;
+            animation: pulse 1.5s infinite;
+            transition: all 0.3s;
+        }
+
+        .btn:hover,
+        .btn:active {
+            box-shadow: 0 0 30px #00ffff;
+            transform: skew(-10deg) scale(1.05);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: skew(-10deg) scale(1);
+            }
+
+            50% {
+                transform: skew(-10deg) scale(1.05);
+            }
+        }
+
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #score-display {
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(60px, 12vw, 120px);
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.05);
+        }
+
+        #high-score-display {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #ff00ff;
+            font-size: clamp(12px, 2vw, 16px);
+            text-shadow: 0 0 5px #ff00ff;
+        }
+
+        .tutorial {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 30px;
+            font-size: clamp(12px, 2vw, 14px);
+            letter-spacing: 2px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            color: #ff00ff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="game-container">
+        <div class="crt-overlay"></div>
+        <canvas id="canvas"></canvas>
+
+        <div id="hud">
+            <div id="score-display">0</div>
+            <div id="high-score-display">BEST: 0</div>
+        </div>
+
+        <div id="start-menu" class="ui-layer active">
+            <h1>GRAVITY<br>GLITCH</h1>
+            <button id="start-btn" class="btn">TAP TO START</button>
+            <div class="tutorial">
+                <span class="highlight">TAP ANYWHERE</span> to Flip Gravity<br>
+                Avoid the Pink Obstacles!
+            </div>
+        </div>
+
+        <div id="gameover-menu" class="ui-layer">
+            <h1 style="color: #ff0055;">CRASHED</h1>
+            <p style="color: #fff; font-size: clamp(16px, 3vw, 20px); margin-bottom: 10px;">SCORE: <span
+                    id="final-score" style="color:#00ffff">0</span></p>
+            <button id="retry-btn" class="btn">RETRY</button>
+        </div>
+    </div>
+
+    <script>
+        if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => { });
+        }
+
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+        let SDK = null;
+        async function initSDK() {
+            try {
+                if (window.CrazyGames && window.CrazyGames.SDK) {
+                    await window.CrazyGames.SDK.init();
+                    SDK = window.CrazyGames.SDK;
+                    SDK.game.loadingStart();
+                    setTimeout(() => { SDK.game.loadingStop(); }, 500);
+                }
+            } catch (e) { }
+        }
+        initSDK();
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+
+        let W, H, GROUND_Y, CEILING_Y;
+        const resize = () => {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+            GROUND_Y = H * 0.75;
+            CEILING_Y = H * 0.25;
+        };
+        window.addEventListener('resize', resize);
+        resize();
+
+        const ui = {
+            start: document.getElementById('start-menu'),
+            gameover: document.getElementById('gameover-menu'),
+            score: document.getElementById('score-display'),
+            highscore: document.getElementById('high-score-display'),
+            final: document.getElementById('final-score'),
+            btnStart: document.getElementById('start-btn'),
+            btnRetry: document.getElementById('retry-btn')
+        };
+
+        let gameState = 'MENU';
+        let frames = 0;
+        let score = 0;
+        let highscore = parseInt(localStorage.getItem('gg_best')) || 0;
+        let speed = 0;
+        let bgGridOffset = 0;
+        let bgStarsOffset = 0;
+        let bgRingsOffset = 0;
+        let lastTime = performance.now();
+        let beatPulse = 0;
+        let screenFlash = 0;
+        let isDying = false;
+
+        const player = {
+            x: 0, y: 0,
+            size: 0,
+            vy: 0,
+            gravityDir: 1,
+            trail: [],
+            squashY: 1,
+            squashX: 1,
+            onGround: false,
+            sparkTimer: 0
+        };
+
+        let obstacles = [];
+        let particles = [];
+        let stars = [];
+
+        // SOUND SYSTEM
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            const now = audioContext.currentTime;
+
+            switch (type) {
+                case 'flip':
+                    oscillator.frequency.setValueAtTime(400, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(600, now + 0.1);
+                    gainNode.gain.setValueAtTime(0.15, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.1);
+                    break;
+
+                case 'land':
+                    oscillator.frequency.setValueAtTime(150, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(80, now + 0.08);
+                    gainNode.gain.setValueAtTime(0.1, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.08);
+                    break;
+
+                case 'death':
+                    oscillator.frequency.setValueAtTime(800, now);
+                    oscillator.frequency.exponentialRampToValueAtTime(100, now + 0.5);
+                    gainNode.gain.setValueAtTime(0.2, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.5);
+                    break;
+
+                case 'score':
+                    oscillator.frequency.setValueAtTime(800, now);
+                    oscillator.frequency.setValueAtTime(1000, now + 0.05);
+                    gainNode.gain.setValueAtTime(0.08, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.1);
+                    break;
+            }
+        }
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 60; i++) {
+                stars.push({
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    size: Math.random() * 2 + 0.5,
+                    speed: Math.random() * 0.3 + 0.1,
+                    opacity: Math.random() * 0.5 + 0.3
+                });
+            }
+        }
+
+        function reset() {
+            speed = W * 0.008;
+            if (speed < 5.5) speed = 5.5;
+
+            player.size = H * 0.05;
+            player.x = W * 0.2;
+            player.y = GROUND_Y - player.size;
+            player.vy = 0;
+            player.gravityDir = 1;
+            player.trail = [];
+            player.squashY = 1;
+            player.squashX = 1;
+            player.onGround = true;
+            player.sparkTimer = 0;
+
+            obstacles = [];
+            particles = [];
+            score = 0;
+            frames = 0;
+            screenFlash = 0;
+            beatPulse = 0;
+            bgGridOffset = 0;
+            bgStarsOffset = 0;
+            bgRingsOffset = 0;
+            isDying = false;
+
+            initStars();
+
+            ui.score.innerText = "0";
+            ui.highscore.innerText = "BEST: " + highscore;
+        }
+
+        reset();
+
+        function spawnParticles(x, y, color, count, vx = 0, vy = 0) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 8 + vx,
+                    vy: (Math.random() - 0.5) * 8 + vy,
+                    life: 1,
+                    color: color,
+                    size: Math.random() * 3 + 1
+                });
+            }
+        }
+
+        function spawnShockwave(x, y) {
+            for (let i = 0; i < 16; i++) {
+                const angle = (i / 16) * Math.PI * 2;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * 18,
+                    vy: Math.sin(angle) * 18,
+                    life: 1,
+                    color: i % 2 === 0 ? '#00ffff' : '#ff00ff',
+                    size: 5
+                });
+            }
+        }
+
+        function updateParticles(dt) {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx * dt * 60;
+                p.y += p.vy * dt * 60;
+                p.life -= dt * 2.5;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        function spawnObstacle() {
+            const isFloor = Math.random() > 0.5;
+            const heightMult = 0.6 + Math.random() * 0.5;
+            const height = player.size * heightMult;
+
+            let type = 'spike';
+            if (score > 120 && Math.random() > 0.75) {
+                type = Math.random() > 0.5 ? 'piston' : 'saw';
+            } else if (score > 60 && Math.random() > 0.85) {
+                type = 'piston';
+            }
+
+            obstacles.push({
+                x: W + 20,
+                y: isFloor ? GROUND_Y - height : CEILING_Y,
+                w: player.size * 0.5,
+                h: height,
+                type: type,
+                rotation: 0,
+                pistonOffset: 0,
+                pistonDir: 1,
+                isFloor: isFloor
+            });
+        }
+
+        function update(dt) {
+            if (gameState !== 'PLAYING') {
+                // Continue updating particles even when not playing
+                updateParticles(dt);
+                if (screenFlash > 0) screenFlash -= dt * 6;
+                return;
+            }
+
+            speed += dt * 0.6;
+            bgGridOffset += speed * dt * 30;
+            bgStarsOffset += speed * dt * 10;
+            bgRingsOffset += speed * dt * 20;
+
+            beatPulse = Math.sin(frames * 0.1) * 0.06 + 1;
+
+            if (frames % 8 === 0) {
+                score++;
+                ui.score.innerText = Math.floor(score / 5);
+
+                // Score milestone sounds
+                if (score % 25 === 0) {
+                    playSound('score');
+                }
+            }
+
+            const gravityForce = H * 0.0028;
+            const terminalVel = H * 0.045;
+
+            player.vy += gravityForce * player.gravityDir * dt * 60;
+            player.vy = clamp(player.vy, -terminalVel, terminalVel);
+            player.y += player.vy * dt * 60;
+
+            const wasOnGround = player.onGround;
+            player.onGround = false;
+
+            // STRICT boundary enforcement - prevent box from going outside
+            if (player.gravityDir === 1) {
+                if (player.y + player.size >= GROUND_Y) {
+                    player.y = GROUND_Y - player.size;
+                    if (Math.abs(player.vy) > 4) {
+                        player.squashY = 0.7;
+                        player.squashX = 1.3;
+                        if (!wasOnGround) {
+                            spawnParticles(player.x + player.size / 2, GROUND_Y, '#00ffff', 4, speed * 0.2, 0);
+                            playSound('land');
+                        }
+                    }
+                    player.vy = 0;
+                    player.onGround = true;
+                }
+            } else {
+                if (player.y <= CEILING_Y) {
+                    player.y = CEILING_Y;
+                    if (Math.abs(player.vy) > 4) {
+                        player.squashY = 0.7;
+                        player.squashX = 1.3;
+                        if (!wasOnGround) {
+                            spawnParticles(player.x + player.size / 2, CEILING_Y, '#00ffff', 4, speed * 0.2, 0);
+                            playSound('land');
+                        }
+                    }
+                    player.vy = 0;
+                    player.onGround = true;
+                }
+            }
+
+            // Additional safety clamp to absolutely prevent going outside bounds
+            player.y = clamp(player.y, CEILING_Y, GROUND_Y - player.size);
+
+            player.squashY = lerp(player.squashY, 1, dt * 12);
+            player.squashX = lerp(player.squashX, 1, dt * 12);
+
+            if (player.onGround && speed > 4) {
+                player.sparkTimer += dt;
+                if (player.sparkTimer > 0.1) {
+                    spawnParticles(
+                        player.x + Math.random() * player.size,
+                        player.y + (player.gravityDir === 1 ? player.size : 0),
+                        '#ffaa00',
+                        1,
+                        -speed * 0.15,
+                        (Math.random() - 0.5) * 2
+                    );
+                    player.sparkTimer = 0;
+                }
+            }
+
+            if (frames % 3 === 0) {
+                player.trail.push({
+                    x: player.x,
+                    y: player.y,
+                    alpha: 0.5,
+                    squashY: player.squashY,
+                    squashX: player.squashX
+                });
+            }
+            if (player.trail.length > 5) player.trail.shift();
+            player.trail.forEach(t => t.alpha -= dt * 1.5);
+
+            const baseRate = 90;
+            const speedFactor = Math.min(speed / 5.5, 3);
+            const spawnRate = Math.max(35, Math.floor(baseRate - speedFactor * 18));
+
+            if (frames % spawnRate === 0) {
+                spawnObstacle();
+
+                if (score > 80 && Math.random() > 0.75) {
+                    setTimeout(() => spawnObstacle(), Math.floor(spawnRate / 3));
+                }
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                let ob = obstacles[i];
+                ob.x -= speed * dt * 60;
+
+                if (ob.type === 'saw') {
+                    ob.rotation += dt * 5;
+                } else if (ob.type === 'piston') {
+                    ob.pistonOffset += ob.pistonDir * dt * 40;
+                    if (Math.abs(ob.pistonOffset) > player.size * 0.35) ob.pistonDir *= -1;
+                }
+
+                const pad = player.size * 0.15;
+                const obY = ob.y + (ob.type === 'piston' ? ob.pistonOffset : 0);
+
+                let collisionDetected = false;
+
+                if (ob.type === 'spike') {
+                    const px = player.x + player.size / 2;
+                    const py = player.y + player.size / 2;
+
+                    if (px > ob.x - pad && px < ob.x + ob.w + pad) {
+                        if (ob.isFloor) {
+                            if (py > obY - pad && py < obY + ob.h) {
+                                collisionDetected = true;
+                            }
+                        } else {
+                            if (py > obY && py < obY + ob.h + pad) {
+                                collisionDetected = true;
+                            }
+                        }
+                    }
+                } else {
+                    if (
+                        player.x + pad < ob.x + ob.w &&
+                        player.x + player.size - pad > ob.x &&
+                        player.y + pad < obY + ob.h &&
+                        player.y + player.size - pad > obY
+                    ) {
+                        collisionDetected = true;
+                    }
+                }
+
+                if (collisionDetected && !isDying) {
+                    die();
+                }
+
+                if (ob.x + ob.w < -50) obstacles.splice(i, 1);
+            }
+
+            updateParticles(dt);
+            if (screenFlash > 0) screenFlash -= dt * 6;
+
+            frames++;
+        }
+
+        function draw() {
+            ctx.fillStyle = '#050011';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.fillStyle = 'rgba(5, 0, 17, 0.25)';
+            ctx.fillRect(0, 0, W, H);
+
+            drawGame();
+
+            if (screenFlash > 0) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${screenFlash})`;
+                ctx.fillRect(0, 0, W, H);
+            }
+        }
+
+        function drawGame() {
+            // Parallax stars background
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            stars.forEach(star => {
+                const x = (star.x - bgStarsOffset * star.speed) % W;
+                ctx.globalAlpha = star.opacity * beatPulse;
+                ctx.fillRect(x < 0 ? x + W : x, star.y, star.size, star.size);
+            });
+            ctx.globalAlpha = 1;
+
+            // Animated rings in background
+            ctx.strokeStyle = `rgba(255, 0, 255, ${0.08 * beatPulse})`;
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 3; i++) {
+                const offset = (bgRingsOffset * (0.5 + i * 0.2)) % W;
+                const y = CEILING_Y + (GROUND_Y - CEILING_Y) * (0.3 + i * 0.2);
+                ctx.beginPath();
+                ctx.ellipse(W / 2 - offset, y, W * 0.3, H * 0.1, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Enhanced grid with perspective
+            ctx.strokeStyle = `rgba(0, 255, 255, ${0.15 * beatPulse})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            const gridSpacing = W * 0.08;
+            const offset = bgGridOffset % gridSpacing;
+
+            for (let i = -1; i < W / gridSpacing + 3; i++) {
+                const x = i * gridSpacing - offset;
+                ctx.moveTo(x, CEILING_Y);
+                ctx.lineTo(x, GROUND_Y);
+            }
+
+            for (let i = 0; i < 5; i++) {
+                const y = CEILING_Y + (GROUND_Y - CEILING_Y) * (i / 4);
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+            }
+            ctx.stroke();
+
+            // Pulsing boundary lines
+            ctx.shadowBlur = 20 * beatPulse;
+            ctx.shadowColor = '#00ffff';
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 4 * beatPulse;
+            ctx.beginPath();
+            ctx.moveTo(0, CEILING_Y);
+            ctx.lineTo(W, CEILING_Y);
+            ctx.moveTo(0, GROUND_Y);
+            ctx.lineTo(W, GROUND_Y);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Player trail
+            ctx.globalAlpha = 0.4;
+            player.trail.forEach(t => {
+                if (t.alpha > 0) {
+                    ctx.fillStyle = '#00ffff';
+                    const w = player.size * t.squashX;
+                    const h = player.size * t.squashY;
+                    ctx.fillRect(
+                        t.x + (player.size - w) / 2,
+                        t.y + (player.size - h) / 2,
+                        w,
+                        h
+                    );
+                }
+            });
+            ctx.globalAlpha = 1;
+
+            // Player
+            if (gameState === 'PLAYING' || isDying) {
+                const w = player.size * player.squashX;
+                const h = player.size * player.squashY;
+                const px = player.x + (player.size - w) / 2;
+                const py = player.y + (player.size - h) / 2;
+
+                ctx.shadowBlur = 25;
+                ctx.shadowColor = '#00ffff';
+                ctx.fillStyle = '#00ffff';
+                ctx.fillRect(px, py, w, h);
+
+                ctx.fillStyle = '#fff';
+                const pad = 4;
+                ctx.fillRect(px + pad, py + pad, w - pad * 2, h - pad * 2);
+                ctx.shadowBlur = 0;
+            }
+
+            // Obstacles
+            obstacles.forEach(ob => {
+                const obY = ob.y + (ob.type === 'piston' ? ob.pistonOffset : 0);
+
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = '#ff0055';
+
+                if (ob.type === 'saw') {
+                    ctx.save();
+                    ctx.translate(ob.x + ob.w / 2, obY + ob.h / 2);
+                    ctx.rotate(ob.rotation);
+
+                    ctx.strokeStyle = '#ff0055';
+                    ctx.fillStyle = '#ff0055';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (i / 8) * Math.PI * 2;
+                        const r = ob.h / 2;
+                        const x = Math.cos(angle) * r;
+                        const y = Math.sin(angle) * r;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = '#ff0055';
+                    ctx.beginPath();
+                    if (ob.isFloor) {
+                        ctx.moveTo(ob.x, obY + ob.h);
+                        ctx.lineTo(ob.x + ob.w / 2, obY);
+                        ctx.lineTo(ob.x + ob.w, obY + ob.h);
+                    } else {
+                        ctx.moveTo(ob.x, obY);
+                        ctx.lineTo(ob.x + ob.w / 2, obY + ob.h);
+                        ctx.lineTo(ob.x + ob.w, obY);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            });
+            ctx.shadowBlur = 0;
+
+            // Particles
+            particles.forEach(p => {
+                ctx.globalAlpha = p.life * 0.8;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = p.color;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = 0;
+        }
+
+        function flip() {
+            if (gameState !== 'PLAYING' || isDying) return;
+
+            player.gravityDir *= -1;
+            player.squashY = 1.35;
+            player.squashX = 0.8;
+
+            // Immediately reset velocity to prevent double-flip momentum
+            player.vy = 0;
+
+            playSound('flip');
+
+            spawnParticles(
+                player.x + player.size / 2,
+                player.y + player.size / 2,
+                '#ffffff',
+                5,
+                0,
+                player.gravityDir * -4
+            );
+        }
+
+        function die() {
+            if (isDying) return; // Prevent multiple death calls
+
+            isDying = true;
+            gameState = 'GAMEOVER';
+            screenFlash = 0.4;
+
+            playSound('death');
+
+            spawnShockwave(player.x + player.size / 2, player.y + player.size / 2);
+            spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#00ffff', 25);
+            spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff00ff', 15);
+
+            const final = Math.floor(score / 5);
+            if (final > highscore) {
+                highscore = final;
+                localStorage.setItem('gg_best', highscore);
+            }
+            ui.final.innerText = final;
+
+            if (SDK) {
+                try {
+                    SDK.game.gameplayStop();
+                } catch (e) { }
+            }
+
+            // Show game over screen after particle animation
+            setTimeout(() => {
+                ui.gameover.classList.add('active');
+            }, 400);
+        }
+
+        function startGame() {
+            ui.start.classList.remove('active');
+            ui.gameover.classList.remove('active');
+
+            setTimeout(() => {
+                reset();
+                gameState = 'PLAYING';
+                if (SDK) {
+                    try {
+                        SDK.game.gameplayStart();
+                    } catch (e) { }
+                }
+            }, 100);
+        }
+
+        let lastTapTime = 0;
+        const DEBOUNCE_TIME = 150; // Increased debounce time
+
+        function handleTap(e) {
+            e.preventDefault();
+
+            const now = Date.now();
+            if (now - lastTapTime < DEBOUNCE_TIME) return;
+            lastTapTime = now;
+
+            if (gameState === 'PLAYING') {
+                flip();
+            }
+            // Removed the startGame() call from background taps
+            // Now only buttons can start the game
+        }
+
+        ui.btnStart.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startGame();
+        });
+
+        ui.btnRetry.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startGame();
+        });
+
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                handleTap(e);
+            }
+        });
+
+        canvas.addEventListener('mousedown', handleTap);
+        canvas.addEventListener('touchstart', handleTap, { passive: false });
+
+        function loop(currentTime) {
+            const dt = Math.min((currentTime - lastTime) / 1000, 0.05);
+            lastTime = currentTime;
+
+            update(dt);
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        requestAnimationFrame(loop);
+
+    </script>
+</body>
+
+</html>
